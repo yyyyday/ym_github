@@ -1,0 +1,149 @@
+/* ===================== 全局 ===================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+input, select, button { font-family: inherit; font-size: 14px; }
+
+/* ===================== 头部 ===================== */
+.header { background: linear-gradient(135deg, #1a3a6b, #2d5aa0); color: white; padding: 20px 0; text-align: center; }
+.header-content h1 { font-size: 28px; margin-bottom: 6px; letter-spacing: 2px; }
+.header-content p { font-size: 14px; opacity: 0.85; }
+
+/* ===================== 标签导航 ===================== */
+.tab-nav { background: #fff; display: flex; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; flex-wrap: wrap; }
+.tab-btn { padding: 14px 24px; border: none; background: none; cursor: pointer; font-size: 15px; color: #666; transition: all 0.3s; font-weight: 500; }
+.tab-btn:hover { color: #2d5aa0; background: #f5f7fa; }
+.tab-btn.active { color: #2d5aa0; border-bottom: 3px solid #2d5aa0; font-weight: 700; }
+
+/* ===================== 主容器 ===================== */
+.main-container { flex: 1; max-width: 1200px; margin: 20px auto; padding: 0 20px; width: 100%; }
+.tab-content { display: none; animation: fadeIn 0.4s; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===================== 首页 ===================== */
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.home-card { background: white; border-radius: 12px; padding: 24px; border-left: 5px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.home-card h3 { font-size: 18px; margin-bottom: 10px; }
+.home-card p { font-size: 14px; line-height: 1.7; color: #555; }
+.home-info { grid-column: 1 / -1; }
+.home-tip { margin-top: 10px; padding: 8px 12px; background: #eef3ff; border-radius: 6px; color: #2d5aa0; font-size: 13px; }
+
+/* ===================== 模拟区域通用 ===================== */
+.sim-header h2 { font-size: 22px; color: #1a3a6b; margin-bottom: 10px; }
+.sim-desc { background: #eef3ff; padding: 12px 16px; border-radius: 8px; font-size: 13px; line-height: 1.7; color: #444; margin-bottom: 16px; }
+.sim-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+/* ===================== 模拟图表 ===================== */
+.sim-diagram { background: white; border-radius: 12px; padding: 24px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; min-height: 120px; position: relative; }
+.proc-box { background: #2d5aa0; color: white; padding: 14px 22px; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: center; min-width: 100px; }
+.proc-box .proc-ip { font-size: 11px; font-weight: 400; opacity: 0.8; margin-top: 4px; }
+.proc-box.writer { background: #2d5aa0; }
+.proc-box.reader { background: #3C9664; }
+.proc-box.sender { background: #C88232; }
+.proc-box.receiver { background: #4682B4; }
+.proc-box.client { background: #7846A0; }
+.proc-box.server { background: #B44646; }
+.arrow-right::after { content: '→'; font-size: 28px; color: #999; font-weight: 700; }
+.arrow-left::after { content: '←'; font-size: 28px; color: #999; font-weight: 700; }
+
+/* 管道缓冲区 */
+.buffer-box { background: #f8f9fa; border: 2px dashed #4682B4; border-radius: 10px; padding: 12px; text-align: center; min-width: 160px; }
+.buffer-label { font-size: 12px; color: #666; margin-bottom: 6px; font-weight: 600; }
+.buffer-slots { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.slot { width: 28px; height: 28px; border: 1px solid #ddd; border-radius: 4px; background: white; transition: all 0.3s; }
+.slot.filled { background: #4682B4; border-color: #2d5aa0; }
+.buffer-cap { font-size: 11px; color: #999; margin-top: 4px; }
+
+/* 消息队列 */
+.queue-box { background: #f8f9fa; border: 2px dashed #C88232; border-radius: 10px; padding: 12px; text-align: center; min-width: 200px; }
+.queue-items { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; max-height: 120px; overflow-y: auto; }
+.queue-item { background: #fff3e0; border: 1px solid #ffcc80; border-radius: 4px; padding: 2px 8px; font-size: 11px; text-align: left; }
+
+/* 共享内存 */
+.shm-box { background: #f8f9fa; border: 2px dashed #C88232; border-radius: 10px; padding: 12px; text-align: center; min-width: 200px; }
+.shm-content { font-family: 'Consolas', monospace; font-size: 18px; padding: 10px; background: white; border-radius: 6px; margin: 6px 0; min-height: 40px; letter-spacing: 6px; border: 1px solid #eee; }
+.shm-info { font-size: 11px; color: #999; margin-top: 4px; }
+.shm-process-area { display: flex; flex-direction: column; align-items: center; }
+.shm-procs-left, .shm-procs-right { display: flex; flex-direction: column; align-items: center; }
+.shm-procs-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.shm-proc-item { background: #e8eef5; border: 2px solid #2d5aa0; border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; font-weight: 600; font-size: 13px; transition: all 0.3s; }
+.shm-proc-item.writer { background: #e8f0fe; border-color: #2d5aa0; }
+.shm-proc-item.reader { background: #d4edda; border-color: #3C9664; }
+.shm-proc-item.running { background: #d4edda; border-color: #28a745; }
+.shm-proc-item.blocked { background: #fff3cd; border-color: #ffc107; }
+.shm-proc-item.terminated { background: #e2e3e5; border-color: #6c757d; }
+.shm-proc-item .shm-proc-name { font-size: 14px; }
+.shm-proc-item .shm-proc-state { font-size: 11px; font-weight: 400; color: #666; margin-top: 2px; }
+.proc-label { font-size: 12px; color: #666; font-weight: 600; margin-bottom: 4px; }
+
+/* 信号量 */
+.sem-resource { background: #fff3f3; border: 2px solid #B44646; border-radius: 10px; padding: 16px 24px; text-align: center; }
+.sem-value { font-size: 36px; font-weight: 700; color: #B44646; }
+.sem-processes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.sem-proc { background: #e8eef5; border: 2px solid #2d5aa0; border-radius: 8px; padding: 10px 16px; text-align: center; min-width: 80px; font-weight: 600; font-size: 13px; transition: all 0.3s; }
+.sem-proc.running { background: #d4edda; border-color: #28a745; }
+.sem-proc.blocked { background: #fff3cd; border-color: #ffc107; }
+.sem-proc.terminated { background: #e2e3e5; border-color: #6c757d; }
+.sem-state { font-size: 11px; font-weight: 400; color: #666; margin-top: 4px; }
+.sem-info { background: #f8f9fa; border-radius: 8px; padding: 10px 20px; display: flex; gap: 24px; font-size: 14px; }
+.sem-info span { font-weight: 700; color: #2d5aa0; }
+
+/* Socket */
+.socket-conn { display: flex; align-items: center; gap: 16px; }
+.conn-pipe { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.conn-line { width: 60px; height: 2px; background: #999; }
+.conn-status { font-size: 12px; color: #666; font-weight: 600; white-space: nowrap; }
+.socket-handshake { width: 100%; display: flex; justify-content: center; gap: 20px; font-size: 11px; color: #888; margin-top: 8px; flex-wrap: wrap; }
+
+/* ===================== 控制区 ===================== */
+.sim-controls { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.ctrl-group { margin-bottom: 10px; }
+.ctrl-group label { font-size: 13px; font-weight: 600; color: #555; display: block; margin-bottom: 6px; }
+.input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.input-row input { flex: 1; min-width: 120px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; transition: border-color 0.3s; }
+.input-row input:focus { border-color: #2d5aa0; }
+.input-row select { padding: 8px; border: 1px solid #ddd; border-radius: 6px; background: white; }
+.data-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.data-tag { background: #e8f0fe; padding: 4px 10px; border-radius: 12px; font-size: 12px; border: 1px solid #c4d8f0; }
+.ctrl-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.btn { padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-start { background: #28a745; color: white; }
+.btn-start:hover:not(:disabled) { background: #218838; }
+.btn-stop { background: #dc3545; color: white; }
+.btn-stop:hover:not(:disabled) { background: #c82333; }
+.btn-reset { background: #6c757d; color: white; }
+.btn-reset:hover:not(:disabled) { background: #5a6268; }
+.btn-add { background: #2d5aa0; color: white; }
+.btn-add:hover:not(:disabled) { background: #1a3a6b; }
+.btn-recv { background: #C88232; color: white; }
+.btn-recv:hover:not(:disabled) { background: #a86a28; }
+
+/* ===================== 状态栏 ===================== */
+.sim-status { background: white; border-radius: 12px; padding: 14px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; gap: 24px; flex-wrap: wrap; }
+.status-item { font-size: 14px; }
+.status-item .label { color: #888; margin-right: 6px; }
+.status-item span:last-child { font-weight: 600; }
+
+/* ===================== 日志 ===================== */
+.sim-log { background: #1e1e2e; border-radius: 12px; padding: 12px; max-height: 250px; overflow-y: auto; font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; line-height: 1.6; }
+.log-title { color: #aaa; font-weight: 600; margin-bottom: 6px; font-family: 'Microsoft YaHei', sans-serif; }
+.log-entry { color: #d4d4d4; margin: 1px 0; }
+.log-entry .log-time { color: #6a9955; }
+.log-entry .log-info { color: #9cdcfe; }
+.log-entry .log-error { color: #f48771; }
+.log-entry .log-warn { color: #ce9178; }
+
+/* ===================== 页脚 ===================== */
+.footer { background: #1a3a6b; color: white; text-align: center; padding: 14px; font-size: 12px; opacity: 0.85; margin-top: auto; }
+
+/* ===================== 响应式 ===================== */
+@media (max-width: 768px) {
+    .tab-btn { padding: 10px 14px; font-size: 13px; }
+    .header-content h1 { font-size: 20px; }
+    .sim-diagram { flex-direction: column; }
+    .sim-status { flex-direction: column; gap: 8px; }
+    .arrow-right::after { content: '↓'; }
+    .arrow-left::after { content: '↑'; }
+    .input-row { flex-direction: column; align-items: stretch; }
+}

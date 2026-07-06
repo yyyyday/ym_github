@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPC模拟系统 - 命令行终端</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Consolas', 'Monaco', monospace; background: #1a1a2e; color: #0f0; min-height: 100vh; }
+        .terminal-header { background: #16213e; padding: 10px 20px; border-bottom: 2px solid #0f0; display: flex; justify-content: space-between; align-items: center; }
+        .terminal-header h1 { font-size: 16px; color: #0f0; }
+        .terminal-header .mode { color: #ff0; }
+        .terminal-body { padding: 20px; height: calc(100vh - 80px); overflow-y: auto; }
+        .terminal-body pre { white-space: pre-wrap; word-break: break-all; }
+        .log-entry { margin-bottom: 4px; line-height: 1.4; }
+        .log-time { color: #888; margin-right: 8px; }
+        .log-info { color: #0f0; }
+        .log-warn { color: #ff0; }
+        .log-error { color: #f00; }
+        .input-area { position: fixed; bottom: 0; left: 0; right: 0; background: #16213e; padding: 10px 20px; border-top: 2px solid #0f0; display: flex; }
+        .input-area span { color: #0f0; margin-right: 8px; }
+        .input-area input { flex: 1; background: #0a0a1a; border: 1px solid #0f0; color: #0f0; padding: 8px 12px; font-family: monospace; font-size: 14px; outline: none; }
+        .input-area input:focus { border-color: #0ff; }
+        .help-text { color: #aaa; font-size: 12px; margin-bottom: 10px; }
+        .command-help { color: #0ff; margin-left: 20px; }
+    </style>
+</head>
+<body>
+    <div class="terminal-header">
+        <h1>💻 IPC模拟系统 - 命令行终端</h1>
+        <div class="mode">进程间通信机制模拟 v1.0</div>
+    </div>
+    <div class="terminal-body" id="terminal-output">
+        <div class="help-text">欢迎使用IPC模拟系统命令行终端！</div>
+        <div class="help-text">输入 'help' 查看可用命令</div>
+        <div class="help-text">当前模块: pipe</div>
+    </div>
+    <div class="input-area">
+        <span>&gt;</span>
+        <input type="text" id="command-input" placeholder="输入命令..." autocomplete="off">
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let currentModule = 'pipe';
+        let pipeDataList = [];
+
+        const terminal = document.getElementById('terminal-output');
+        const input = document.getElementById('command-input');
+
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-${type}">${message}</span>`;
+            terminal.appendChild(entry);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function showHelp() {
+            log('=== 可用命令 ===', 'info');
+            log('模块切换:', 'info');
+            log('  use pipe          - 切换到管道通信模块', 'info');
+            log('  use mq            - 切换到消息队列模块', 'info');
+            log('  use shm           - 切换到共享内存模块', 'info');
+            log('  use sem           - 切换到信号量模块', 'info');
+            log('  use socket        - 切换到Socket模块', 'info');
+            log('管道(Pipe)命令:', 'info');
+            log('  add <数据>        - 添加数据到管道', 'info');
+            log('  start             - 启动管道模拟', 'info');
+            log('  stop              - 停止管道模拟', 'info');
+            log('  reset             - 重置管道', 'info');
+            log('  status            - 查看状态', 'info');
+            log('消息队列(MQ)命令:', 'info');
+            log('  start             - 启动自动模拟', 'info');
+            log('  stop              - 停止模拟', 'info');
+            log('  send <内容> [优先级] - 发送消息(优先级0-10，默认5)', 'info');
+            log('  receive           - 接收消息', 'info');
+            log('共享内存(SHM)命令:', 'info');
+            log('  start [进程数]    - 启动模拟(2-5个进程)', 'info');
+            log('  stop              - 停止模拟', 'info');
+            log('  write <内容>      - 写入共享内存', 'info');
+            log('  read              - 读取共享内存', 'info');
+            log('信号量(Sem)命令:', 'info');
+            log('  start [进程数]    - 启动模拟(2-5个进程)', 'info');
+            log('  stop              - 停止模拟', 'info');
+            log('Socket命令:', 'info');
+            log('  start             - 启动Socket通信', 'info');
+            log('  stop              - 停止通信', 'info');
+            log('  send <消息>       - 发送消息', 'info');
+            log('通用命令:', 'info');
+            log('  help              - 显示此帮助信息', 'info');
+            log('  clear             - 清屏', 'info');
+        }
+
+        async function executeCommand(cmd) {
+            const parts = cmd.trim().split(/\s+/);
+            const command = parts[0].toLowerCase();
+            const args = parts.slice(1);
+
+            if (command === '') return;
+
+            log(`> ${cmd}`, 'info');
+
+            try {
+                switch (command) {
+                    case 'help':
+                        showHelp();
+                        break;
+                    case 'clear':
+                        terminal.innerHTML = '<div class="help-text">欢迎使用IPC模拟系统命令行终端！</div>';
+                        break;
+                    case 'use':
+                        if (args[0]) {
+                            const module = args[0].toLowerCase();
+                            if (['pipe', 'mq', 'shm', 'sem', 'socket'].includes(module)) {
+                                currentModule = module;
+                                log(`已切换到 ${module} 模块`, 'info');
+                            } else {
+                                log('错误：未知模块，可用模块: pipe, mq, shm, sem, socket', 'error');
+                            }
+                        } else {
+                            log('错误：请指定模块名', 'error');
+                        }
+                        break;
+                    case 'add':
+                        if (currentModule === 'pipe') {
+                            const data = args.join(' ');
+                            if (data) {
+                                pipeDataList.push(data);
+                                log(`已添加数据: "${data}" (共${pipeDataList.length}条)`, 'info');
+                            } else {
+                                log('错误：请输入要添加的数据', 'error');
+                            }
+                        } else {
+                            log('错误：此命令仅在pipe模块可用', 'error');
+                        }
+                        break;
+                    case 'start':
+                        await handleStart(args);
+                        break;
+                    case 'stop':
+                        await handleStop();
+                        break;
+                    case 'reset':
+                        if (currentModule === 'pipe') {
+                            pipeDataList = [];
+                            log('管道已重置', 'info');
+                        } else {
+                            await handleStop();
+                            log(`${currentModule}已重置`, 'info');
+                        }
+                        break;
+                    case 'status':
+                        await handleStatus();
+                        break;
+                    case 'send':
+                        if (currentModule === 'mq') {
+                            const content = args.slice(0, -1).join(' ');
+                            const priority = args.length > 1 ? parseInt(args[args.length - 1]) : 5;
+                            await sendMQ(content, priority);
+                        } else if (currentModule === 'socket') {
+                            const msg = args.join(' ');
+                            await sendSocket(msg);
+                        } else {
+                            log('错误：此命令仅在mq或socket模块可用', 'error');
+                        }
+                        break;
+                    case 'receive':
+                        if (currentModule === 'mq') {
+                            await receiveMQ();
+                        } else {
+                            log('错误：此命令仅在mq模块可用', 'error');
+                        }
+                        break;
+                    case 'write':
+                        if (currentModule === 'shm') {
+                            const content = args.join(' ');
+                            await writeSHM(content);
+                        } else {
+                            log('错误：此命令仅在shm模块可用', 'error');
+                        }
+                        break;
+                    case 'read':
+                        if (currentModule === 'shm') {
+                            await readSHM();
+                        } else {
+                            log('错误：此命令仅在shm模块可用', 'error');
+                        }
+                        break;
+                    default:
+                        log(`错误：未知命令 "${command}"，输入 help 查看帮助`, 'error');
+                }
+            } catch (e) {
+                log('执行错误: ' + e.message, 'error');
+            }
+        }
+
+        async function handleStart(args) {
+            let url = '';
+            let body = {};
+
+            switch (currentModule) {
+                case 'pipe':
+                    if (pipeDataList.length === 0) {
+                        log('错误：请先使用 add 命令添加数据', 'error');
+                        return;
+                    }
+                    url = '/api/pipe/start';
+                    body = { data: pipeDataList };
+                    break;
+                case 'mq':
+                    url = '/api/message-queue/start';
+                    break;
+                case 'shm':
+                    const processCount = args.length > 0 ? parseInt(args[0]) : 3;
+                    url = '/api/shared-memory/start';
+                    body = { processCount };
+                    break;
+                case 'sem':
+                    const procCount = args.length > 0 ? parseInt(args[0]) : 3;
+                    url = '/api/semaphore/start';
+                    body = { processCount: procCount, permits: 1 };
+                    break;
+                case 'socket':
+                    url = '/api/socket/start';
+                    break;
+            }
+
+            const resp = await fetch(API_BASE + url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: Object.keys(body).length > 0 ? JSON.stringify(body) : undefined
+            });
+            const result = await resp.json();
+            log(result.message, result.success ? 'info' : 'error');
+        }
+
+        async function handleStop() {
+            let url = '';
+            switch (currentModule) {
+                case 'pipe': url = '/api/pipe/stop'; break;
+                case 'mq': url = '/api/message-queue/stop'; break;
+                case 'shm': url = '/api/shared-memory/stop'; break;
+                case 'sem': url = '/api/semaphore/stop'; break;
+                case 'socket': url = '/api/socket/stop'; break;
+            }
+            const resp = await fetch(API_BASE + url, { method: 'POST' });
+            const result = await resp.json();
+            log(result.message, 'warn');
+        }
+
+        async function handleStatus() {
+            let url = '';
+            switch (currentModule) {
+                case 'pipe': url = '/api/pipe/status'; break;
+                case 'mq': url = '/api/message-queue/status'; break;
+                case 'shm': url = '/api/shared-memory/status'; break;
+                case 'sem': url = '/api/semaphore/status'; break;
+                case 'socket': url = '/api/socket/status'; break;
+            }
+            const resp = await fetch(API_BASE + url);
+            const result = await resp.json();
+            log(JSON.stringify(result, null, 2), 'info');
+        }
+
+        async function sendMQ(content, priority) {
+            if (!content) { log('错误：请输入消息内容', 'error'); return; }
+            const resp = await fetch(API_BASE + '/api/message-queue/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content, priority })
+            });
+            const result = await resp.json();
+            log(result.message, result.success ? 'info' : 'error');
+        }
+
+        async function receiveMQ() {
+            const resp = await fetch(API_BASE + '/api/message-queue/receive', { method: 'POST' });
+            const result = await resp.json();
+            log(result.message, result.success ? 'info' : 'warn');
+        }
+
+        async function writeSHM(content) {
+            if (!content) { log('错误：请输入写入内容', 'error'); return; }
+            const resp = await fetch(API_BASE + '/api/shared-memory/write', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content, writerIndex: 0 })
+            });
+            const result = await resp.json();
+            log(result.message, result.success ? 'info' : 'error');
+        }
+
+        async function readSHM() {
+            const resp = await fetch(API_BASE + '/api/shared-memory/read', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ readerIndex: 1 })
+            });
+            const result = await resp.json();
+            log(result.message, 'info');
+        }
+
+        async function sendSocket(msg) {
+            if (!msg) { log('错误：请输入消息内容', 'error'); return; }
+            const resp = await fetch(API_BASE + '/api/socket/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            });
+            const result = await resp.json();
+            log(result.message, result.success ? 'info' : 'error');
+        }
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                executeCommand(input.value);
+                input.value = '';
+            }
+        });
+
+        showHelp();
+    </script>
+</body>
+</html>
